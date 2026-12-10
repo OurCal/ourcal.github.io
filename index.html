@@ -324,13 +324,14 @@ select.tsel{appearance:none;-webkit-appearance:none;border:1px solid var(--line)
 <style>
 :root{--trip:light-dark(#e2741d,#ffa34f)}
 .r2>.fl,#filtBtn{display:none!important}
+.lgaway{font-weight:700;color:var(--mute)}.lgaway::before{display:none}
 .dc{position:relative}
-.dc.ttw,.dc.taw,.dc.tab,.dc.tfl{background:color-mix(in srgb,var(--trip) 22%,var(--surf2))!important;border-color:color-mix(in srgb,var(--trip) 45%,transparent)!important}
-.tp{position:absolute;right:8px;top:12px;max-width:calc(100% - 44px);display:flex;align-items:center;gap:3px;font-size:11px;font-weight:800;color:color-mix(in srgb,var(--trip) 80%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tp .pl{margin:0;flex:none;color:inherit}
+.dc.ttw,.dc.taw,.dc.tab,.dc.tfl{background:color-mix(in srgb,var(--tc,var(--trip)) 22%,var(--surf2))!important;border-color:color-mix(in srgb,var(--tc,var(--trip)) 45%,transparent)!important}
+.tp{position:absolute;right:8px;top:12px;max-width:calc(100% - 44px);display:flex;align-items:center;gap:3px;font-size:11px;font-weight:800;color:color-mix(in srgb,var(--tc,var(--trip)) 80%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tp .pl{margin:0;flex:none;color:inherit}
 @media(max-width:640px){.tp{left:2px;right:2px;top:29px;max-width:none;justify-content:center;font-size:8px;letter-spacing:-.01em}.tp .pl{display:none}}
-.wc.ttw,.wc.taw,.wc.tab,.wc.tfl{background:color-mix(in srgb,var(--trip) 12%,var(--surf))!important}
-.md.ttw,.md.taw,.md.tab,.md.tfl{background:var(--trip)!important;color:#fff}
-.wh{cursor:pointer}.wtrip{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:color-mix(in srgb,var(--trip) 85%,var(--ink));line-height:1.3;margin-top:3px}.whol{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:var(--holiday);line-height:1.3;margin-top:2px}
+.wc.ttw,.wc.taw,.wc.tab,.wc.tfl{background:color-mix(in srgb,var(--tc,var(--trip)) 12%,var(--surf))!important}
+.md.ttw,.md.taw,.md.tab,.md.tfl{background:var(--tc,var(--trip))!important;color:#fff}
+.wh{cursor:pointer}.wtrip{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:color-mix(in srgb,var(--tc,var(--trip)) 85%,var(--ink));line-height:1.3;margin-top:3px}.whol{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:var(--holiday);line-height:1.3;margin-top:2px}
 .wss{display:grid;gap:6px;flex:1;grid-template-rows:repeat(3,minmax(96px,auto))}
 .wad{display:grid;gap:6px}
 .ws{border-radius:14px;background:color-mix(in srgb,var(--soft) 60%,transparent);padding:6px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:1px solid transparent;transition:border-color .15s}
@@ -459,13 +460,14 @@ const setStatus=t=>{const el=$('#status');el.textContent=t||'';el.hidden=!t};
 
 /* trips: flights out + flights home, and everything in between */
 const dest=e=>{const t=e.title.replace(/\s+/g,' ').trim();let m=t.match(/\b(?:fl(?:y|ies|ying|ew|own)|flights?|trip|travel(?:s|ing|ed)?|drive|drives|driving|heading|heads|going|goes|leave|leaves|leaving|head|depart(?:s|ing)?)\s+(?:to|into|for)\s+(.+)/i),d=m?m[1]:'';
- if(!d){const a=(e.notes||'').split('\n').find(l=>/→|->/.test(l));if(a)d=a.split(/→|->/).pop()}
+ if(!d&&e.cat==='flight'){const a=(e.notes||'').split('\n').find(l=>/→|->/.test(l));if(a)d=a.split(/→|->/).pop()}
  if(!d){m=t.match(/^(.+?)\s+(trip|vacation|getaway|weekend|hotel|resort)\b/i);if(m)d=m[1]}
  if(!d&&e.cat==='away')d=t;
  const r=(d||'').replace(/\(.*?\)/g,'').split(/\s[-–|]\s|,|\s(?:w\/|with|for|on|at|from)\s/i)[0].replace(/\b(flight|trip|hotel)\b/ig,'').trim().slice(0,40);return AIR[r.toUpperCase()]||r};
 const AIR={LAS:'Las Vegas',MCO:'Orlando',SFB:'Orlando',TPA:'Tampa',MIA:'Miami',FLL:'Fort Lauderdale',PBI:'West Palm Beach',RSW:'Fort Myers',JAX:'Jacksonville',MLB:'Melbourne',TLH:'Tallahassee',PNS:'Pensacola',EYW:'Key West',JFK:'New York',LGA:'New York',EWR:'New York',BOS:'Boston',PVD:'Providence',ATL:'Atlanta',DFW:'Dallas',DAL:'Dallas',ORD:'Chicago',MDW:'Chicago',LAX:'Los Angeles',SFO:'San Francisco',SEA:'Seattle',DEN:'Denver',PHX:'Phoenix',IAH:'Houston',HOU:'Houston',MSY:'New Orleans',BNA:'Nashville',CLT:'Charlotte',DCA:'Washington',IAD:'Washington',BWI:'Baltimore',PHL:'Philadelphia',SAN:'San Diego',AUS:'Austin',SAT:'San Antonio',SLC:'Salt Lake City',MSP:'Minneapolis',DTW:'Detroit',PIT:'Pittsburgh',CLE:'Cleveland',STL:'St. Louis',MCI:'Kansas City',RDU:'Raleigh',SAV:'Savannah',CHS:'Charleston',HNL:'Honolulu',CUN:'Cancun',SJD:'Cabo',SJO:'Costa Rica',LIR:'Costa Rica',NAS:'Nassau',MBJ:'Montego Bay',PUJ:'Punta Cana',AUA:'Aruba',LHR:'London',CDG:'Paris',FCO:'Rome',DUB:'Dublin'};
 const niceDest=d=>{d=String(d||'').trim();if(!d||d==='Trip')return'';return AIR[d.toUpperCase()]||(/^vegas$/i.test(d)?'Las Vegas':d)};
 const whoShort=w=>!w||w==='Both'?'Both':w;
+const tripTc=k=>{const t=tripOn(k);return t?`--tc:var(--${pk(t.who)})`:''};
 function tripLbl(k){const t=tripOn(k);if(!t)return'';const w=whoShort(t.who),d=niceDest(t.dest),fl=trips().day[k]==='fl';
  const f=fl&&events.find(e=>e.cat==='flight'&&e.start===k);if(f)return isRet(f)?w+' flying home':w+(d?' flying to '+d:' flying out');
  const out=events.find(e=>e.cat==='flight'&&!isRet(e)&&e.start>=t.start&&e.start<=t.end);if(out&&k<out.start)return w+(d?' leaving for '+d:' leaving');return d?w+' in '+d:w+' away from home'}
@@ -638,11 +640,11 @@ function renderBadge(){const u=unread(),b=$('#badge');b.hidden=!u;b.textContent=
 
 /* views */
 const cardHTML=(e,big)=>`<button class="card${e.hol?' hol':' th'}" ${e.hol?`data-k="${e.start}"`:`data-id="${esc(e.id)}"`} style="--c:${col(e)}">${e.hol?'':`<span class="cth">${ph(picQ(e),big?500:330)}</span>`}<span class="cw">${esc(when(e))}${!e.hol&&e.who&&e.who!=='Both'?' · '+esc(e.who):''}</span><span class="ct">${esc(e.title)}</span>${big&&e.notes?`<span class="cn">${esc((()=>{const K=keyFacts(e).filter(f=>f.l!=='Where').slice(0,3);return K.length?K.map(f=>f.l+': '+f.v).join(' · '):e.notes.split('\n').filter(x=>!/^Location:/i.test(x)).slice(0,2).join(' · ')})())}</span>`:''}</button>`;
-const tripBanner=(t,lbl)=>{const n=dayIdx(t.end,parse(t.start));return `<button class="next" data-k="${t.start}">${ph(t.img||t.dest)}<span class="shade"></span>${credit(t.img||t.dest)}<span class="nx"><span class="chip" style="--c:var(--trip)"><i></i>${esc(lbl)}</span><b>${esc(niceDest(t.dest)||'Trip')}</b><small>${esc(range(t))}${n?' · '+n+(n===1?' night':' nights'):''}${t.who?' · '+esc(whoTxt(t.who)):''}</small></span></button>`};
+const tripBanner=(t,lbl)=>{const n=dayIdx(t.end,parse(t.start));return `<button class="next" data-k="${t.start}">${ph(t.img||t.dest)}<span class="shade"></span>${credit(t.img||t.dest)}<span class="nx"><span class="chip" style="--c:var(--${pk(t.who)})"><i></i>${esc(lbl)} · ${esc(whoTxt(t.who||'Both'))}</span><b>${esc(niceDest(t.dest)||'Trip')}</b><small>${esc(range(t))}${n?' · '+n+(n===1?' night':' nights'):''}${t.who?' · '+esc(whoTxt(t.who)):''}</small></span></button>`};
 function nextHTML(){if(!tripShow())return'';const tk=todayKey(),t=trips().list.find(x=>x.end>=tk&&dayIdx(x.start,parse(tk))<=365);if(!t)return'';
  const n=dayIdx(t.start,parse(tk));return tripBanner(t,t.start<=tk?'Happening now':n===1?'Tomorrow':'In '+n+' days')}
-const tripLegend=()=>`<span style="--c:var(--trip)"><i style="opacity:.7"></i>Away from home</span>`;
-const legendHTML=()=>`<div class="legend">${PEOPLE().map(p=>`<span style="--c:var(--${p.k})"><i></i>${esc(p.n)}</span>`).join('')}${tripLegend()}</div>`;
+const tripLegend=()=>`<span class="lgaway">Shaded days = away:</span><span style="--c:var(--p0)"><i></i>${esc(names[0])}</span><span style="--c:var(--p1)"><i></i>${esc(names[1])}</span><span style="--c:var(--pb)"><i></i>Both of you</span>`;
+const legendHTML=()=>`<div class="legend">${tripLegend()}</div>`;
 
 function monthHTML(){
  const y=cur.getFullYear(),m=cur.getMonth(),first=new Date(y,m,1),start=addDays(first,-first.getDay()),weeks=Math.ceil((first.getDay()+daysIn(y,m))/7),tk=todayKey(),T=tripShow()?trips().day:{};
@@ -651,7 +653,7 @@ function monthHTML(){
   const ws=addDays(start,w*7),ks=[...Array(7)].map((_,i)=>key(addDays(ws,i)));
   const segs=itemsIn(ks[0],ks[6]).map(e=>({e,s:Math.max(0,dayIdx(e.start,ws)),t:Math.min(6,dayIdx(e.vend||e.end,ws))})).sort((a,b)=>a.s-b.s||(b.t-b.s)-(a.t-a.s)||order(a.e,b.e));
   const lanes=[];segs.forEach(g=>{let i=0;while(i<lanes.length&&lanes[i]>=g.s)i++;lanes[i]=g.t;g.l=i});
-  const bg=ks.map((k,i)=>{const d=parse(k),t=T[k];return `<button class="dc${d.getMonth()!==m?' out':''}${k===tk?' td':''}${i===0||i>=5?' we':''}${t?' t'+t:''}" data-k="${k}" style="grid-column:${i+1}" aria-label="${esc(fmt(k,{weekday:'long',month:'long',day:'numeric'}))}${t?', '+esc(tripLbl(k)):''}"><span class="dn">${d.getDate()}</span>${t?`<span class="tp">${t==='fl'?PLANE:''}${esc(niceDest((tripOn(k)||{}).dest).split(',')[0])}</span>`:''}</button>`}).join('');
+  const bg=ks.map((k,i)=>{const d=parse(k),t=T[k];return `<button class="dc${d.getMonth()!==m?' out':''}${k===tk?' td':''}${i===0||i>=5?' we':''}${t?' t'+t:''}" data-k="${k}" style="grid-column:${i+1};${t?tripTc(k):''}" aria-label="${esc(fmt(k,{weekday:'long',month:'long',day:'numeric'}))}${t?', '+esc(tripLbl(k)):''}"><span class="dn">${d.getDate()}</span>${t?`<span class="tp">${t==='fl'?PLANE:''}${esc(niceDest((tripOn(k)||{}).dest).split(',')[0])}</span>`:''}</button>`}).join('');
   const fg=segs.map(g=>{const e=g.e,multi=e.start!==(e.vend||e.end);
    return `<button class="ev${multi?' span':''}${e.hol?' hol':''}${e.start<ks[0]?' cl':''}${(e.vend||e.end)>ks[6]?' cr':''}" ${e.hol?`data-k="${e.start}"`:`data-id="${esc(e.id)}"`} style="--c:${col(e)};grid-column:${g.s+1}/${g.t+2};grid-row:${g.l+2}">${!multi&&e.time?`<b>${esc(tShort(e.time))}</b> `:''}${esc(e.title)}</button>`}).join('');
   h+=`<div class="wk"><div class="wbg">${bg}</div><div class="wfg">${fg}</div></div>`}
@@ -663,7 +665,7 @@ function weekHTML(){const ws=addDays(cur,-cur.getDay()),tk=todayKey(),T=trips().
  return nextHTML()+'<div class="wkv">'+[...Array(7)].map((_,i)=>{const d=addDays(ws,i),k=key(d),t=T[k],items=onDay(k).filter(e=>e.hol||e.start===k||i===0);
   const hol=items.filter(e=>e.hol),timed=items.filter(e=>!e.hol&&e.time&&e.start===k),allD=items.filter(e=>!e.hol&&!timed.includes(e)),lbl=tripLbl(k);
   const slots=WSL.map(([n,a,b,dt])=>{const ev=timed.filter(e=>{const x=hr(e.time);return x>=a&&x<b});return `<div class="ws${ev.length?' has':''}" data-k="${k}" data-t="${dt}"><span class="wsl">${n}</span>${ev.map(tile).join('')}${ev.length?'':'<span class="wsa">+</span>'}</div>`}).join('');
-  return `<section class="wc${k===tk?' td':''}${i===0||i>=5?' we':''}${t?' t'+t:''}"><button class="wh" data-k="${k}"><span>${k===tk?'Today':esc(DOW[i])}</span><b>${d.getDate()}</b>${lbl?`<em class="wtrip">${esc(lbl)}</em>`:''}${hol.map(h=>`<em class="whol">${esc(h.title)}</em>`).join('')}</button>${allD.length?`<div class="wad">${allD.map(tile).join('')}</div>`:''}<div class="wss">${slots}</div></section>`}).join('')+'</div>'}
+  return `<section class="wc${k===tk?' td':''}${i===0||i>=5?' we':''}${t?' t'+t:''}" style="${t?tripTc(k):''}"><button class="wh" data-k="${k}"><span>${k===tk?'Today':esc(DOW[i])}</span><b>${d.getDate()}</b>${lbl?`<em class="wtrip">${esc(lbl)}</em>`:''}${hol.map(h=>`<em class="whol">${esc(h.title)}</em>`).join('')}</button>${allD.length?`<div class="wad">${allD.map(tile).join('')}</div>`:''}<div class="wss">${slots}</div></section>`}).join('')+'</div>'}
 
 const hr=t=>t?+t.slice(0,2):-1;
 const hLabel=h=>((h%12)||12)+(h%24<12?' AM':' PM');
@@ -689,11 +691,11 @@ function yearHTML(){
  const mm=MONTHS.map((n,m)=>{let c='';for(let i=new Date(y,m,1).getDay();i>0;i--)c+='<span></span>';const dim=daysIn(y,m);
   for(let d=1;d<=dim;d++){const dt=new Date(y,m,d),k=key(dt),t=day[k],wd=dt.getDay(),dc=!t&&dot[k];
    const as=t&&(wd===0||d===1||!day[key(addDays(dt,-1))]),ae=t&&(wd===6||d===dim||!day[key(addDays(dt,1))]);
-   c+=`<button class="md${wd===0||wd>=5?' we':''}${t?' t'+t:''}${as?' as':''}${ae?' ae':''}${k===tk?' td':''}" data-k="${k}"${dc?` style="--c:${dc}"`:''} aria-label="${esc(fmt(k,{month:'long',day:'numeric'}))}${t?', '+KN[t].toLowerCase():''}">${d}${dc?'<i></i>':''}</button>`}
+   c+=`<button class="md${wd===0||wd>=5?' we':''}${t?' t'+t:''}${as?' as':''}${ae?' ae':''}${k===tk?' td':''}" data-k="${k}" style="${dc?'--c:'+dc+';':''}${t?tripTc(k):''}" aria-label="${esc(fmt(k,{month:'long',day:'numeric'}))}${t?', '+KN[t].toLowerCase():''}">${d}${dc?'<i></i>':''}</button>`}
   return `<section><button class="mmh phh" data-m="${m}">${ph(MON[m],500)}<span class="shade"></span><b>${esc(n)}</b></button><div class="mmd">${DOW.map(x=>`<span>${esc(x.slice(0,1))}</span>`).join('')}</div><div class="mmg">${c}</div></section>`}).join('');
  return `<div class="ysum"><div><b>${inY.length}</b><span>${inY.length===1?'day':'days'} away from home</span></div><div><b>${wk}</b><span>${wk===1?'weekend':'weekends'} away</span></div><div><b>${ylist.length}</b><span>${ylist.length===1?'trip':'trips'}</span></div></div>
  <div class="legend" style="padding:0 6px 16px">${show?tripLegend():'<span>Turn on Flight or Away to see time away</span>'}</div>
- ${ylist.length?`<div class="tl" style="margin-bottom:22px">${ylist.map(t=>`<button class="tcard" data-k="${t.start}">${ph(t.img||t.dest,960)}<span class="shade"></span>${credit(t.img||t.dest)}<span class="nx"><b>${esc(t.dest||'Trip')}</b><small>${esc(range(t))}${dayIdx(t.end,parse(t.start))?' · '+dayIdx(t.end,parse(t.start))+' nights':''}</small></span></button>`).join('')}</div>`:''}
+ ${ylist.length?`<div class="tl" style="margin-bottom:22px">${ylist.map(t=>`<button class="tcard" data-k="${t.start}">${ph(t.img||t.dest,960)}<span class="shade"></span>${credit(t.img||t.dest)}<span class="nx"><span class="chip" style="--c:var(--${pk(t.who)})"><i></i>${esc(whoTxt(t.who||'Both'))}</span><b>${esc(niceDest(t.dest)||'Trip')}</b><small>${esc(range(t))}${dayIdx(t.end,parse(t.start))?' · '+dayIdx(t.end,parse(t.start))+' nights':''}</small></span></button>`).join('')}</div>`:''}
  <div class="yg">${mm}</div>`}
 
 const VERB={added:'added',changed:'changed',removed:'removed'};
