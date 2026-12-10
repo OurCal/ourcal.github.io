@@ -458,7 +458,7 @@ let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('o
 const setStatus=t=>{const el=$('#status');el.textContent=t||'';el.hidden=!t};
 
 /* trips: flights out + flights home, and everything in between */
-const dest=e=>{const t=e.title.replace(/\s+/g,' ').trim();let m=t.match(/\b(?:fly(?:ing)?|flight|trip|travel(?:ing)?|drive|driving|heading|going|leave|leaving|head|depart(?:ing)?)\s+(?:to|into|for)\s+(.+)/i),d=m?m[1]:'';
+const dest=e=>{const t=e.title.replace(/\s+/g,' ').trim();let m=t.match(/\b(?:fl(?:y|ies|ying|ew|own)|flights?|trip|travel(?:s|ing|ed)?|drive|drives|driving|heading|heads|going|goes|leave|leaves|leaving|head|depart(?:s|ing)?)\s+(?:to|into|for)\s+(.+)/i),d=m?m[1]:'';
  if(!d){const a=(e.notes||'').split('\n').find(l=>/→|->/.test(l));if(a)d=a.split(/→|->/).pop()}
  if(!d){m=t.match(/^(.+?)\s+(trip|vacation|getaway|weekend|hotel|resort)\b/i);if(m)d=m[1]}
  if(!d&&e.cat==='away')d=t;
@@ -487,7 +487,8 @@ function trips(){if(tripCache&&tripCache.v===evVer)return tripCache;
   const near=t=>dayIdx(t.start,parse(e.end))<=1&&dayIdx(e.start,parse(t.end))<=1,hit=list.find(near);
   if(hit){if(e.start<hit.start)hit.start=e.start;if(e.end>hit.end)hit.end=e.end;if(!hit.dest&&!FLA.test(dest(e)))hit.dest=dest(e);if(!hit.img)hit.img=e.img;if(KR[k]>KR[hit.kind])hit.kind=k}
   else list.push({start:e.start,end:e.end,dest:dest(e),img:e.img,who:e.who,kind:k})});
- list.forEach(t=>{if(!t.dest)t.dest='Trip';for(let d=parse(t.start);key(d)<=t.end;d=addDays(d,1)){const k=key(d);if(!day[k]||KR[t.kind]>KR[day[k]])day[k]=t.kind}});
+ const orig=e=>{const m=(e.notes||'').match(/\b([A-Z]{3})\s*(?:✈|→|->|–|-|to)\s*([A-Z]{3})\b/);return m&&AIR[m[1]]?AIR[m[1]]:''};
+ list.forEach(t=>{if(!t.dest){const inside=events.find(e=>e.cat==='away'&&e.start>=t.start&&e.start<=t.end&&dest(e)&&!FLA.test(dest(e)));const ret=events.find(e=>e.cat==='flight'&&isRet(e)&&e.start>=t.start&&e.start<=t.end);t.dest=(inside&&dest(inside))||(ret&&orig(ret))||''}if(!t.dest)t.dest='Trip';for(let d=parse(t.start);key(d)<=t.end;d=addDays(d,1)){const k=key(d);if(!day[k]||KR[t.kind]>KR[day[k]])day[k]=t.kind}});
  fls.forEach(f=>{for(let d=parse(f.start);key(d)<=f.end;d=addDays(d,1))day[key(d)]='fl'});
  list.sort((a,b)=>a.start.localeCompare(b.start));
  return tripCache={v:evVer,day,list}}
