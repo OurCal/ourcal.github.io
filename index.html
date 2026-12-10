@@ -386,6 +386,29 @@ select.tsel{appearance:none;-webkit-appearance:none;border:1px solid var(--line)
  .wth{height:58px!important}.wtn{font-size:12.5px!important}
 }
 </style>
+<style>
+.wkg{display:none}
+@media(max-width:900px){
+ body[data-view=week] .wkv,body[data-view=week] .wkdesk,body[data-view=week] .pair,body[data-view=week] .shr2,body[data-view=week] .pcred{display:none!important}
+ body[data-view=week] .main{padding-top:10px;padding-bottom:90px}body[data-view=week] .pnav{margin-bottom:8px}
+ .wkg{display:grid;gap:4px}
+ .gr{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr));gap:4px;height:clamp(54px,calc((100svh - 300px)/7),78px)}
+ .ghd{height:auto}.ghd span{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);text-align:center;text-shadow:0 1px 4px rgb(0 0 0/.5)}
+ .gd{border:0;border-radius:12px;background:color-mix(in srgb,var(--surf) 80%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;line-height:1.05;color:var(--ink)}
+ .gd span{font-size:10.5px;font-weight:700;color:var(--mute)}.gd b{font-size:19px;font-weight:800}.gd em{font-style:normal;font-size:8.5px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--tc,var(--trip)) 80%,var(--ink));margin-top:1px}.gd em.gh{color:var(--holiday)}
+ .gr.td .gd{background:var(--acc);color:#fff}.gr.td .gd span{color:#fff}
+ .gr.we .gd{background:color-mix(in srgb,var(--acc) 22%,color-mix(in srgb,var(--surf) 85%,transparent))}
+ .gr.ttw .gd,.gr.taw .gd,.gr.tab .gd,.gr.tfl .gd{background:color-mix(in srgb,var(--tc,var(--trip)) 40%,var(--surf));box-shadow:inset 0 0 0 1.5px var(--tc,var(--trip))}
+ .gr.ttw .gc,.gr.taw .gc,.gr.tab .gc,.gr.tfl .gc{background:color-mix(in srgb,var(--tc,var(--trip)) 16%,color-mix(in srgb,var(--surf) 80%,transparent))}
+ .gc{position:relative;border-radius:12px;background:color-mix(in srgb,var(--surf) 72%,transparent);overflow:hidden;cursor:pointer}
+ .gplus{position:absolute;inset:0;display:grid;place-items:center;color:color-mix(in srgb,var(--mute) 60%,transparent);font-size:16px;font-weight:700}
+ .gev{position:absolute;inset:0;border:0;padding:0;background:color-mix(in srgb,var(--c) 35%,var(--surf2));text-align:left;color:#fff;box-shadow:inset 0 -3px 0 var(--c)}
+ .gsh{position:absolute;inset:0;background:linear-gradient(180deg,rgb(0 0 0/.05),rgb(0 0 0/.72))}
+ .gtx{position:absolute;left:6px;right:5px;bottom:5px;font-size:11px;font-weight:750;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 3px rgb(0 0 0/.6)}
+ .gtx b{display:block;font-size:9.5px;font-weight:800;opacity:.9}
+ .gmore{position:absolute;top:4px;right:4px;font-size:10px;font-weight:800;color:#fff;background:rgb(0 0 0/.55);border-radius:7px;padding:0 5px;pointer-events:none}
+}
+</style>
 <div class="scrim" id="scrim" hidden>
  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="shh">
@@ -710,7 +733,14 @@ function upHTML(){const tk=todayKey(),now=new Date(),nm=pad(now.getHours())+':'+
 const isNowView=()=>{const tk=parse(todayKey());if(view==='week')return key(addDays(cur,-cur.getDay()))===key(addDays(tk,-tk.getDay()));if(view==='month')return cur.getMonth()===tk.getMonth()&&cur.getFullYear()===tk.getFullYear();return false};
 function weekHTML(){const ws=addDays(cur,-cur.getDay()),tk=todayKey(),T=trips().day;
  const tile=e=>`<button class="wt" data-id="${esc(e.id)}" style="--c:${col(e)}"><span class="wth">${ph(picQ(e),330)}</span><span class="wtt">${esc(e.cat==='flight'&&flTimes(e)?flTimes(e).replace(/ (AM|PM)/g,(x,a)=>a.toLowerCase()):e.time?tShort(e.time):'All day')}${e.who&&e.who!=='Both'?' · '+esc(e.who):''}</span><span class="wtn">${esc(e.title)}</span></button>`;
- return (isNowView()?upHTML():'')+nextHTML()+'<div class="wkv">'+[...Array(7)].map((_,i)=>{const d=addDays(ws,i),k=key(d),t=T[k],items=onDay(k).filter(e=>e.hol||e.start===k||i===0);
+ const g=[...Array(7)].map((_,i)=>{const d=addDays(ws,i),k=key(d),t=T[k],items=onDay(k).filter(e=>e.hol||e.start===k||i===0);
+  const hol=items.filter(e=>e.hol),timed=items.filter(e=>!e.hol&&e.time&&e.start===k),allD=items.filter(e=>!e.hol&&!timed.includes(e));
+  const place=t?niceDest((tripOn(k)||{}).dest):'',sub=hol.length?hol[0].title:place?(t==='fl'?'✈ ':'')+place:'';
+  const cells=WSL.map(([n,a,b,dt],ci)=>{const ev=(ci===0?allD:[]).concat(timed.filter(e=>{const x=hr(e.time);return x>=a&&x<b}));const e=ev[0];
+   return `<div class="gc${e?' has':''}" data-k="${k}" data-t="${dt}">${e?`<button class="gev" data-id="${esc(e.id)}" style="--c:${col(e)}">${ph(picQ(e),330)}<span class="gsh"></span><span class="gtx"><b>${esc(e.time?tShort(e.time):'All day')}</b>${esc(e.title)}</span></button>${ev.length>1?`<span class="gmore">+${ev.length-1}</span>`:''}`:'<span class="gplus">+</span>'}</div>`}).join('');
+  return `<div class="gr${k===tk?' td':''}${i===0||i>=5?' we':''}${t?' t'+t:''}" style="${t?tripTc(k):''}"><button class="gd" data-k="${k}"><span>${k===tk?'Today':esc(DOW[i])}</span><b>${d.getDate()}</b>${sub?`<em${hol.length?' class="gh"':''}>${esc(sub)}</em>`:''}</button>${cells}</div>`}).join('');
+ const grid=`<div class="wkg"><div class="gr ghd"><span></span><span>Morning</span><span>Afternoon</span><span>Night</span></div>${g}</div>`;
+ return `<div class="wkdesk">${isNowView()?upHTML():''}${nextHTML()}</div>`+grid+'<div class="wkv">'+[...Array(7)].map((_,i)=>{const d=addDays(ws,i),k=key(d),t=T[k],items=onDay(k).filter(e=>e.hol||e.start===k||i===0);
   const hol=items.filter(e=>e.hol),timed=items.filter(e=>!e.hol&&e.time&&e.start===k),allD=items.filter(e=>!e.hol&&!timed.includes(e)),lbl=tripLbl(k);
   const slots=WSL.map(([n,a,b,dt])=>{const ev=timed.filter(e=>{const x=hr(e.time);return x>=a&&x<b});return `<div class="ws${ev.length?' has':''}" data-k="${k}" data-t="${dt}"><span class="wsl">${n}</span>${ev.map(tile).join('')}${ev.length?'':'<span class="wsa">+</span>'}</div>`}).join('');
   return `<section class="wc${k===tk?' td':''}${i===0||i>=5?' we':''}${t?' t'+t:''}" style="${t?tripTc(k):''}"><button class="wh" data-k="${k}"><span>${k===tk?'Today':esc(DOW[i])}</span><b>${d.getDate()}</b>${lbl?`<em class="wtrip">${esc(lbl)}</em>`:''}${hol.map(h=>`<em class="whol">${esc(h.title)}</em>`).join('')}</button>${allD.length?`<div class="wad">${allD.map(tile).join('')}</div>`:''}<div class="wss">${slots}</div></section>`}).join('')+'</div>'}
