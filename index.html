@@ -391,6 +391,28 @@ select.tsel{appearance:none;-webkit-appearance:none;border:1px solid var(--line)
 @media(max-width:900px){
  body[data-view=week] .wkv,body[data-view=week] .wkdesk,body[data-view=week] .pair,body[data-view=week] .shr2,body[data-view=week] .pcred{display:none!important}
  body[data-view=week] .main{padding-top:10px;padding-bottom:90px;padding-left:10px;padding-right:10px}body[data-view=week] .pnav{margin-bottom:8px}
+ .wkg2{display:grid;grid-template-columns:18px repeat(7,minmax(0,1fr));gap:3px}
+ .gcorner{grid-row:1;grid-column:1}
+ .gd{position:relative;grid-row:1;border:0;border-radius:12px;background:color-mix(in srgb,var(--surf) 90%,transparent);display:flex;flex-direction:column;align-items:center;padding:5px 0 4px;line-height:1.05;color:var(--ink)}
+ .gd span{font-size:11px;font-weight:700;color:var(--mute)}.gd b{font-size:19px;font-weight:800}
+ .gd.we{background:color-mix(in srgb,var(--acc) 18%,color-mix(in srgb,var(--surf) 92%,transparent))}
+ .gd.tt{background:color-mix(in srgb,var(--tc,var(--trip)) 40%,var(--surf))}
+ .gd.td span,.gd.td b{color:var(--acc)}
+ .gd.sel{background:var(--ink)}.gd.sel span,.gd.sel b{color:var(--bg)}
+ .ghol{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--holiday)}
+ .gtrip{border:0;border-radius:8px;height:22px;padding:0 6px;font-size:11.5px;font-weight:800;color:#fff;background:var(--tc,var(--trip));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .glab{grid-column:1;display:flex;align-items:center;justify-content:center}
+ .glab span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);opacity:.7}
+ .gc{position:relative;border-radius:10px;background:color-mix(in srgb,var(--surf) 88%,transparent);padding:2px;overflow:hidden;cursor:pointer;display:flex}
+ .gc.tt{background:color-mix(in srgb,var(--tc,var(--trip)) 22%,color-mix(in srgb,var(--surf) 90%,transparent))}
+ .gc.sel{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 50%,transparent)}
+ .gplus{margin:auto;color:color-mix(in srgb,var(--mute) 55%,transparent);font-size:15px;font-weight:700}
+ .gt{flex:1;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--c) 28%,var(--surf2));border-top:3px solid var(--c);min-width:0}
+ .gtp{position:relative;display:block;flex:1;min-height:0;background:color-mix(in srgb,var(--c) 35%,var(--soft))}
+ .gtl{display:grid;padding:2px 3px 3px;line-height:1.15;min-width:0}
+ .gtl i{font-style:normal;font-size:10px;font-weight:800;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+ .gtl b{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .gmore{position:absolute;top:4px;right:4px;font-size:10px;font-weight:800;color:#fff;background:rgb(0 0 0/.65);border-radius:6px;padding:0 4px;pointer-events:none}
  .wkg{display:grid;gap:12px}
  .sstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
  .sday{position:relative;border:0;border-radius:14px;padding:7px 0 7px;display:flex;flex-direction:column;align-items:center;gap:2px;background:color-mix(in srgb,var(--surf) 90%,transparent);color:var(--ink);line-height:1.05}
@@ -742,7 +764,15 @@ function weekHTML(){const ws=addDays(cur,-cur.getDay()),tk=todayKey(),T=trips().
   const timed=items.filter(e=>!e.hol&&e.time&&e.start===k),allD=items.filter(e=>!timed.includes(e));return{i,d,k,t,timed,allD}});
  const wsK=key(ws),weK=key(addDays(ws,6));if(!selDay||selDay<wsK||selDay>weK)selDay=tk>=wsK&&tk<=weK?tk:wsK;
  const slotEv=(x,ri)=>{const [n,a,b]=WSL[ri];return (ri===0?x.allD.filter(e=>!e.hol):[]).concat(x.timed.filter(e=>{const h=hr(e.time);return h>=a&&h<b}))};
- const strip=`<div class="sstrip">${days.map(x=>{const hol=x.allD.find(e=>e.hol);return `<button class="sday${x.k===selDay?' sel':''}${x.k===tk?' td':''}${x.i===0||x.i>=5?' we':''}${x.t?' tt':''}" data-sel="${x.k}" style="${x.t?tripTc(x.k):''}"><span>${x.k===tk?'Today':esc(DOW[x.i].slice(0,3))}</span><b>${x.d.getDate()}</b><span class="sbars">${[0,1,2].map(ri=>{const ev=slotEv(x,ri);return `<i${ev.length?` style="--c:${col(ev[0])}" class="on"`:''}></i>`}).join('')}</span>${hol?'<em class="shol"></em>':''}</button>`}).join('')}</div>`;
+ const SW=new Set(['the','a','an','at','with','w/','to','for','of','and','&','my','our','on','in','fw:','fwd:']),nmL=(names||[]).map(n=>String(n).toLowerCase());
+ const shortName=t=>{let w=String(t||'').replace(/[^\p{L}\p{N}'&\/ -]/gu,' ').split(/\s+/).filter(x=>x&&!SW.has(x.toLowerCase()));if(w.length>1&&nmL.includes(w[0].toLowerCase().replace(/'s$/,'')))w=w.slice(1);return (w[0]||t||'').replace(/'s$/,'')};
+ let g=`<div class="gcorner"></div>`+days.map(x=>{const hol=x.allD.find(e=>e.hol);return `<button class="gd${x.k===selDay?' sel':''}${x.k===tk?' td':''}${x.i===0||x.i>=5?' we':''}${x.t?' tt':''}" data-sel="${x.k}" style="grid-column:${x.i+2};${x.t?tripTc(x.k):''}"><span>${x.k===tk?'Today':esc(DOW[x.i].slice(0,3))}</span><b>${x.d.getDate()}</b>${hol?'<i class="ghol"></i>':''}</button>`}).join('');
+ let row=2;const segs=[];days.forEach(x=>{const tr=x.t?tripOn(x.k):null,l=segs[segs.length-1];if(tr&&l&&l.tr===tr&&l.e===x.i-1)l.e=x.i;else if(tr)segs.push({tr,s:x.i,e:x.i})});
+ if(segs.length){g+=segs.map(sg=>`<button class="gtrip" data-sel="${days[sg.s].k}" style="grid-row:2;grid-column:${sg.s+2}/${sg.e+3};--tc:var(--${pk(sg.tr.who)})">✈ ${esc(niceDest(sg.tr.dest)||'Away')}</button>`).join('');row=3}
+ WSL.forEach(([n,a,b,dt],ri)=>{g+=`<div class="glab" style="grid-row:${row+ri}"><span>${n}</span></div>`;
+  days.forEach(x=>{const ev=slotEv(x,ri),e=ev[0];
+   g+=`<div class="gc${x.k===selDay?' sel':''}${x.t?' tt':''}" ${ev.length?`data-sel="${x.k}"`:`data-k="${x.k}" data-t="${dt}"`} style="grid-row:${row+ri};grid-column:${x.i+2};${x.t?tripTc(x.k):''}">${e?`<span class="gt" style="--c:${col(e)}"><span class="gtp">${ph(picQ(e),200)}</span><span class="gtl"><i>${esc(e.time?tShort(e.time).replace(':00',''):'all day')}</i><b>${esc(e.cat==='flight'?'✈ '+(isRet(e)?'Home':(niceDest(dest(e))||'Flight').split(' ').pop()):shortName(e.title))}</b></span></span>${ev.length>1?`<span class="gmore">+${ev.length-1}</span>`:''}`:'<span class="gplus">+</span>'}</div>`})});
+ const strip=`<div class="wkg2" style="grid-template-rows:auto ${segs.length?'auto ':''}repeat(3,96px)">${g}</div>`;
  const sd=days.find(x=>x.k===selDay),sl=tripLbl(selDay),hols=sd.allD.filter(e=>e.hol);
  const card=e=>`<button class="scard" data-id="${esc(e.id)}" style="--c:${col(e)}"><span class="scth">${ph(picQ(e),330)}</span><span class="sctx"><span class="scw">${esc(when(e))}${e.who&&e.who!=='Both'?' · '+esc(e.who):e.who==='Both'?' · Both':''}</span><span class="sct">${esc(e.title)}</span></span></button>`;
  const secs=WSL.map(([n,a,b,dt],ri)=>{const ev=slotEv(sd,ri);return `<section class="ssec"><h4>${n}</h4>${ev.map(card).join('')}<button class="sadd" data-k="${selDay}" data-t="${dt}">+ Add to ${n==='Night'?'night':n.toLowerCase()}</button></section>`}).join('');
